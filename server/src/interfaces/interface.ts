@@ -1,26 +1,21 @@
-
-import { Document } from 'mongoose';
-
-export interface Conversation extends Document {
-    members: string[];
-    createdAt?: Date;
-    updatedAt?: Date;
-}
-
-export interface Message extends Document {
-    ConversationId: string;
-    text: string;
-    sender: string;
-    createdAt?: Date;
-    updatedAt?: Date;
-}
-
-export interface User extends Document {
+export interface IUser {
     userName: string;
     email: string;
     password: string;
-    createdAt?: Date;
-    updatedAt?: Date;
+    createdAt: Date;
+    updatedAt: Date;
 }
 
+export interface IConversation {
+    members: string[];
+    createdAt: Date;
+    updatedAt: Date;
+}
 
+export interface IMessage {
+    ConversationId: string;
+    text: string;
+    sender: string;
+    createdAt: Date;
+    updatedAt: Date;
+}

@@ -1,7 +1,7 @@
-import mongoose, { Schema, Model } from 'mongoose';
-import { Conversation } from '../interfaces/interface';
+import { Schema, model } from 'mongoose';
+import { IConversation } from '../interfaces/interface';
 
-const conversationSchema: Schema<Conversation> = new Schema({
+const conversationSchema = new Schema<IConversation>({
     members: {
         type: [String],
         required: true,
@@ -10,6 +10,6 @@ const conversationSchema: Schema<Conversation> = new Schema({
     timestamps: true
 });
 
-const Conversations: Model<Conversation> = mongoose.model<Conversation>('Conversation', conversationSchema);
+const Conversation = model<IConversation>('Conversation', conversationSchema);
 
-export default Conversations;
+export default Conversation;

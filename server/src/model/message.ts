@@ -1,20 +1,20 @@
-import mongoose, { Schema, Model } from 'mongoose';
-import { Message } from '../interfaces/interface';
+import { Schema, model } from 'mongoose';
+import { IMessage } from '../interfaces/interface';
 
-const messageSchema: Schema<Message> = new Schema({
-    ConversationId:{
+const messageSchema = new Schema<IMessage>({
+    ConversationId: {
         type: String
     },
-    sender:{
+    sender: {
         type: String
     },
-    text:{
+    text: {
         type: String
     }
-},{
+}, {
     timestamps: true
-})
+});
 
-const Messages: Model<Message> = mongoose.model<Message>('Message', messageSchema);
+const Message = model<IMessage>('Message', messageSchema);
 
-module.exports = Messages
+export default Message;
