@@ -1,20 +1,22 @@
 import express from 'express';
-import conversation from './conversation.route';
+import authRoutes from './auth.route';
+import conversationRoutes from './conversation.route';
+
 const router = express.Router();
 
+router.get('/health', (_req, res) => {
+    res.status(200).json({ status: 'ok' });
+});
+
 const defaultRoutes = [
-    //   {
-    //     path: '/user',
-    //     route: user,
-    //   } ,
+    {
+        path: '/user',
+        route: authRoutes,
+    },
     {
         path: '/conversation',
-        route: conversation,
+        route: conversationRoutes,
     },
-    //   {
-    //     path: '/message',
-    //     route: message,
-    //   }
 ];
 
 defaultRoutes.forEach((route) => {
