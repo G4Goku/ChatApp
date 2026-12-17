@@ -1,4 +1,4 @@
-import User from '../model/user.model';
+import User, { PUBLIC_USER_FIELDS } from '../model/user.model';
 import { USER_SEARCH_LIMIT } from '../utils/limits';
 
 const escapeRegex = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -15,7 +15,7 @@ const searchUsers = (query: string, excludeUserId: string) =>
             { email: query.toLowerCase() },
         ],
     })
-        .select('userName')
+        .select(PUBLIC_USER_FIELDS)
         .sort({ userName: 1 })
         .limit(USER_SEARCH_LIMIT);
 

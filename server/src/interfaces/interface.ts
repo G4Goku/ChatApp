@@ -4,6 +4,8 @@ export interface IUser {
     userName: string;
     email: string;
     password: string;
+    /** When the user's last open connection closed. */
+    lastSeen?: Date;
     createdAt: Date;
     updatedAt: Date;
 }

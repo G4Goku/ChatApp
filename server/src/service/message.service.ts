@@ -2,7 +2,8 @@ import { FilterQuery } from 'mongoose';
 import Conversation from '../model/conversation.model';
 import Message from '../model/message.model';
 import { IMessage } from '../interfaces/interface';
-import conversationService, { PUBLIC_USER_FIELDS } from './conversation.service';
+import { PUBLIC_USER_FIELDS } from '../model/user.model';
+import conversationService from './conversation.service';
 
 interface ListOptions {
     /** Return messages older than this message id (cursor from the previous page). */

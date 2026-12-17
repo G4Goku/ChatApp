@@ -47,3 +47,38 @@ Other users are only ever shown as `{ _id, userName }`; emails are never returne
 
 All conversation routes need a token. A conversation you are not in returns 404.
 To load older messages, pass the `_id` of the oldest message you have as `before`.
+
+## Real-time (Socket.io)
+
+Connect with the same token as the REST API:
+
+```js
+const socket = io('http://localhost:5000', { auth: { token } });
+socket.on('connect_error', (err) => console.log(err.message)); // "Authentication required" / "Invalid or expired token"
+```
+
+Each connection joins its user's room, so every open tab receives events, and nothing needs to be "joined" per chat.
+Event payload types are in [src/socket/types.ts](src/socket/types.ts).
+
+**Client → server**
+
+| Event            | Payload                      | Ack                                       |
+| ---------------- | ---------------------------- | ----------------------------------------- |
+| `message:send`   | `{ conversationId, text }`   | `{ ok: true, message }` or `{ ok: false, error }` |
+| `typing:start`   | `{ conversationId }`         | none; resend at most every ~3 s while typing |
+| `typing:stop`    | `{ conversationId }`         | none                                      |
+| `presence:query` | `{ userIds }`                | `{ ok: true, online: [userId] }` (contacts only) |
+
+**Server → client**
+
+| Event              | Payload                                              | When |
+| ------------------ | ---------------------------------------------------- | ---- |
+| `message:new`      | `{ message }`                                        | A message in one of your conversations, including your own (sent over the socket or REST). De-duplicate by `message._id`. |
+| `conversation:new` | `{ conversation }`                                   | Someone else created a direct chat or group that includes you |
+| `typing`           | `{ conversationId, userId, userName, isTyping }`     | Another participant started/stopped typing; also cleared when they send or disconnect |
+| `presence:init`    | `{ online: [userId] }`                               | Once, right after connecting: your contacts who are online |
+| `presence`         | `{ userId, online, lastSeen? }`                      | A contact's first tab opened or last tab closed |
+
+"Contacts" are people you share at least one conversation with; nobody else learns whether you're online.
+Online status is kept in the server's memory, which is correct for one server process. Running several
+instances would need the Socket.io Redis adapter and a shared presence store.

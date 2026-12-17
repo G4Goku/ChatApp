@@ -1,11 +1,8 @@
 import Conversation from '../model/conversation.model';
-import User from '../model/user.model';
+import User, { PUBLIC_USER_FIELDS } from '../model/user.model';
 import HttpError from '../utils/httpError';
 import constants from '../utils/constants';
 import { isDuplicateKeyError } from '../utils/mongoErrors';
-
-/** Only public profile fields of other users are exposed. */
-export const PUBLIC_USER_FIELDS = 'userName';
 
 const directKeyFor = (userA: string, userB: string) => [userA, userB].sort().join('_');
 
@@ -34,23 +31,34 @@ const assertParticipant = async (conversationId: string, userId: string) => {
     return conversation.participants.map(String);
 };
 
-/** Returns the existing one-to-one conversation between the two users, creating it if needed. */
+/** Ids of everyone the user shares at least one conversation with (excluding the user). */
+const contactIdsOf = async (userId: string) => {
+    const ids: unknown[] = await Conversation.distinct('participants', { participants: userId });
+    return ids.map(String).filter((id) => id !== userId);
+};
+
+/**
+ * Returns the existing one-to-one conversation between the two users, creating it if needed.
+ * `created` is true only for the request that actually created it.
+ */
 const findOrCreateDirect = async (userId: string, otherUserId: string) => {
     if (userId === otherUserId) throw new HttpError(400, constants.CANNOT_CHAT_WITH_SELF);
     if (!(await User.exists({ _id: otherUserId }))) throw new HttpError(404, constants.USER_NOT_FOUND);
 
     const directKey = directKeyFor(userId, otherUserId);
-    const existing = await Conversation.findOne({ directKey });
-    if (!existing) {
+    let created = false;
+    let conversation = await Conversation.findOne({ directKey });
+    if (!conversation) {
         try {
-            await Conversation.create({ directKey, isGroup: false, participants: [userId, otherUserId] });
+            conversation = await Conversation.create({ directKey, isGroup: false, participants: [userId, otherUserId] });
+            created = true;
         } catch (error) {
             // Both users started the chat at the same moment; the other request created it, so just return it.
             if (!isDuplicateKeyError(error)) throw error;
+            conversation = await Conversation.findOne({ directKey });
         }
     }
-    const conversation = await Conversation.findOne({ directKey });
-    return getForUser(conversation!.id, userId);
+    return { conversation: await getForUser(conversation!.id, userId), created };
 };
 
 const createGroup = async (userId: string, name: string, memberIds: string[]) => {
@@ -71,6 +79,7 @@ export default {
     listForUser,
     getForUser,
     assertParticipant,
+    contactIdsOf,
     findOrCreateDirect,
     createGroup,
 };

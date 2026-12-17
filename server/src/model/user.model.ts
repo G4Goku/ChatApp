@@ -21,6 +21,9 @@ const userSchema = new Schema<IUser>({
         required: true,
         // Never returned by queries unless explicitly requested with .select('+password')
         select: false
+    },
+    lastSeen: {
+        type: Date
     }
 }, {
     timestamps: true,
@@ -34,6 +37,9 @@ const userSchema = new Schema<IUser>({
 });
 
 export type UserDocument = HydratedDocument<IUser>;
+
+/** The only fields of *other* users that the API exposes. */
+export const PUBLIC_USER_FIELDS = 'userName lastSeen';
 
 const User = model<IUser>('User', userSchema);
 
