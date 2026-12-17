@@ -16,6 +16,7 @@ Express + TypeScript + MongoDB + Socket.io.
 | `npm run typecheck` | Type-check without emitting                      |
 | `npm run build`     | Compile to `dist/`                               |
 | `npm start`         | Run the compiled server from `dist/`             |
+| `npm run test:e2e`  | Build, then run the API and socket end-to-end tests against a temporary in-memory MongoDB (no setup needed; the first run downloads a MongoDB binary) |
 
 ## API
 
