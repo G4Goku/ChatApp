@@ -1,9 +1,7 @@
 import { NextFunction, Request, Response } from 'express';
 import authService from '../service/auth.service';
 import constants from '../utils/constants';
-
-const isDuplicateKeyError = (error: unknown) =>
-    typeof error === 'object' && error !== null && (error as { code?: number }).code === 11000;
+import { isDuplicateKeyError } from '../utils/mongoErrors';
 
 const register = async (req: Request, res: Response, next: NextFunction) => {
     try {

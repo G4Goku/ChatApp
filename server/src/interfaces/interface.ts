@@ -1,3 +1,5 @@
+import { Types } from 'mongoose';
+
 export interface IUser {
     userName: string;
     email: string;
@@ -7,15 +9,23 @@ export interface IUser {
 }
 
 export interface IConversation {
-    members: string[];
+    participants: Types.ObjectId[];
+    isGroup: boolean;
+    /** Group chats only. */
+    name?: string;
+    /** Group chats only: the user who created the group. */
+    admin?: Types.ObjectId;
+    /** Direct chats only: both user ids, sorted and joined with "_". Unique, so a pair has one conversation. */
+    directKey?: string;
+    lastMessage?: Types.ObjectId;
     createdAt: Date;
     updatedAt: Date;
 }
 
 export interface IMessage {
-    ConversationId: string;
+    conversation: Types.ObjectId;
+    sender: Types.ObjectId;
     text: string;
-    sender: string;
     createdAt: Date;
     updatedAt: Date;
 }

@@ -9,6 +9,10 @@ const constants = {
 
     REGISTRATION_SUCCESS: "User registered successfully",
     LOGIN_SUCCESS: "User logged in successfully",
+
+    USER_NOT_FOUND: "User not found",
+    CONVERSATION_NOT_FOUND: "Conversation not found",
+    CANNOT_CHAT_WITH_SELF: "You can't start a conversation with yourself",
 } as const;
 
 export default constants;

@@ -1,15 +1,5 @@
-import { NextFunction, Request, Response } from 'express';
 import Joi from 'joi';
-import constants from '../../utils/constants';
-
-const validate = (schema: Joi.ObjectSchema) => (req: Request, res: Response, next: NextFunction) => {
-    const { error, value } = schema.validate(req.body ?? {}, { stripUnknown: true });
-    if (error) {
-        return res.status(400).json({ message: constants.BAD_REQUEST, error: error.details[0].message });
-    }
-    req.body = value;
-    return next();
-};
+import validate from './validate';
 
 const registerSchema = Joi.object({
     userName: Joi.string().trim().min(2).max(20).required(),
@@ -22,9 +12,14 @@ const loginSchema = Joi.object({
     password: Joi.string().required(),
 });
 
-const authValidation = {
+const searchSchema = Joi.object({
+    q: Joi.string().trim().min(1).max(50).required(),
+});
+
+const userValidation = {
     register: validate(registerSchema),
     login: validate(loginSchema),
+    search: validate(searchSchema, 'query'),
 };
 
-export default authValidation;
+export default userValidation;

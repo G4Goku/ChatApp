@@ -1,5 +1,6 @@
 import express from 'express';
 import authRoutes from './auth.route';
+import conversationRoutes from './conversation.route';
 
 const router = express.Router();
 
@@ -12,8 +13,10 @@ const defaultRoutes = [
         path: '/user',
         route: authRoutes,
     },
-    // { path: '/conversation', route: conversationRoutes },
-    // { path: '/message', route: messageRoutes },
+    {
+        path: '/conversation',
+        route: conversationRoutes,
+    },
 ];
 
 defaultRoutes.forEach((route) => {
